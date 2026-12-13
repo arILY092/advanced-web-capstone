@@ -29,7 +29,10 @@ import { adminRoutes } from './routes/admin.js';
 export async function buildApp(config: AppConfig, opts: FastifyServerOptions = {}) {
   const app = Fastify({
     genReqId: () => crypto.randomUUID(),
-    logger: config.NODE_ENV === 'test' ? false : { level: config.LOG_LEVEL, redact: ['req.headers.cookie', 'req.body.password'] },
+    logger:
+      config.NODE_ENV === 'test'
+        ? false
+        : { level: config.LOG_LEVEL, redact: ['req.headers.cookie', 'req.body.password'] },
     ...opts,
   }).withTypeProvider<ZodTypeProvider>();
 

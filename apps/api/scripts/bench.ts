@@ -55,7 +55,8 @@ async function main() {
     inst.on('response', (_c: unknown, _status: number, _bytes: number, ms: number) => samples.push(ms));
   });
   samples.sort((a, b) => a - b);
-  const pct = (q: number) => Number(samples[Math.min(samples.length - 1, Math.ceil(q * samples.length) - 1)]!.toFixed(2));
+  const pct = (q: number) =>
+    Number(samples[Math.min(samples.length - 1, Math.ceil(q * samples.length) - 1)]!.toFixed(2));
   const summary = {
     label: LABEL,
     scenarioName: SCENARIO,
@@ -78,6 +79,7 @@ async function main() {
   const dir = resolve(import.meta.dirname, '../../../docs/evidence/perf');
   mkdirSync(dir, { recursive: true });
   writeFileSync(resolve(dir, `${LABEL}.json`), JSON.stringify(summary, null, 2));
+  // eslint-disable-next-line no-console
   console.log(JSON.stringify(summary, null, 2));
 }
 

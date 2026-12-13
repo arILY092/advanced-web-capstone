@@ -1,0 +1,6 @@
+dist/index.html                     0.43 kB │ gzip:   0.32 kB
+dist/assets/index-DQNXh_3W.css      3.79 kB │ gzip:   1.39 kB
+dist/assets/Schedule-D48G0ild.js    3.06 kB │ gzip:   1.34 kB
+dist/assets/Admin-DtSbRpOE.js       4.33 kB │ gzip:   1.57 kB
+dist/assets/index-Bx75AN2k.js     363.35 kB │ gzip: 113.67 kB
+✓ built in 251ms
