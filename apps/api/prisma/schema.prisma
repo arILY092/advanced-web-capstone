@@ -1,0 +1,105 @@
+// Модель данных системы записи в клинику.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  ADMIN
+}
+
+enum SlotStatus {
+  OPEN
+  BOOKED
+  BLOCKED
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CANCELLED
+  COMPLETED
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  email         String         @unique @db.VarChar(254)
+  passwordHash  String
+  fullName      String         @db.VarChar(120)
+  role          Role           @default(PATIENT)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  doctorProfile DoctorProfile?
+  appointments  Appointment[]  @relation("PatientAppointments")
+  notifications Notification[]
+  auditLogs     AuditLog[]
+}
+
+model DoctorProfile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialty String   @db.VarChar(80)
+  room      String   @db.VarChar(20)
+  bio       String?  @db.VarChar(500)
+  slots     Slot[]
+}
+
+model Slot {
+  id          String       @id @default(uuid()) @db.Uuid
+  doctorId    String       @db.Uuid
+  doctor      DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  startsAt    DateTime
+  endsAt      DateTime
+  status      SlotStatus   @default(OPEN)
+  createdAt   DateTime     @default(now())
+  appointments Appointment[]
+
+  @@unique([doctorId, startsAt])
+}
+
+model Appointment {
+  id          String            @id @default(uuid()) @db.Uuid
+  slotId      String            @db.Uuid
+  slot        Slot              @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  patientId   String            @db.Uuid
+  patient     User              @relation("PatientAppointments", fields: [patientId], references: [id], onDelete: Restrict)
+  status      AppointmentStatus @default(BOOKED)
+  reason      String            @db.VarChar(500)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  cancelledAt DateTime?
+
+  @@index([patientId, status])
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String    @db.VarChar(40)
+  message   String    @db.VarChar(500)
+  channel   String    @default("in-app") @db.VarChar(20)
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @db.Uuid
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String   @db.VarChar(60)
+  entity    String   @db.VarChar(40)
+  entityId  String?  @db.VarChar(64)
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
