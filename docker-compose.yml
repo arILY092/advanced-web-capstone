@@ -1,0 +1,35 @@
+# Локальный запуск всего стека: docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: clinic
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      retries: 10
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/clinic?schema=public
+      JWT_SECRET: ${JWT_SECRET:?Задайте JWT_SECRET в .env (не короче 32 символов)}
+      CORS_ORIGIN: http://localhost:8080
+      COOKIE_SECURE: 'false'
+      NODE_ENV: production
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ['3000:3000']
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    depends_on:
+      api: { condition: service_healthy }
+    ports: ['8080:80']
+
+volumes:
+  pgdata:
