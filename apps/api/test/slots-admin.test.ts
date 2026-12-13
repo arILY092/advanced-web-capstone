@@ -85,15 +85,13 @@ describe('Администрирование и эксплуатация', () =>
 
   it('админ создаёт врача и видит статистику', async () => {
     const admin = await loginAs(app, 'ADMIN');
-    const res = await admin.agent
-      .post('/api/admin/doctors')
-      .send({
-        email: 'newdoc@test.local',
-        password: 'Doctor123!',
-        fullName: 'Новый Врач',
-        specialty: 'ЛОР',
-        room: '7',
-      });
+    const res = await admin.agent.post('/api/admin/doctors').send({
+      email: 'newdoc@test.local',
+      password: 'Doctor123!',
+      fullName: 'Новый Врач',
+      specialty: 'ЛОР',
+      room: '7',
+    });
     expect(res.status).toBe(201);
     expect(res.body.role).toBe('DOCTOR');
     const stats = await admin.agent.get('/api/admin/stats');
