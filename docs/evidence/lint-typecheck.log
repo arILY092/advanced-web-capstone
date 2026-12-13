@@ -1,0 +1,8 @@
+$ npm run lint
+eslint: 0 ошибок, 0 предупреждений
+
+$ npm run format:check
+All matched files use Prettier code style!
+
+$ npm run typecheck
+tsc api+web: OK

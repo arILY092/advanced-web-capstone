@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 /home/user/clinic-booking/apps/api
+
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "clinic_test", schema "public" at "localhost:5432"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261213182544_add_slot_search_indexes`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261213182544_add_slot_search_indexes/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+ ✓ test/booking.test.ts > Бронирование и конфликты > пациент записывается: 201, слот BOOKED, уведомления пациенту и врачу 387ms
+ ✓ test/booking.test.ts > Бронирование и конфликты > повторная запись на занятый слот -> 409 310ms
+ ✓ test/booking.test.ts > Бронирование и конфликты > гонка: 10 одновременных запросов на один слот -> ровно один 201 923ms
+ ✓ test/booking.test.ts > Бронирование и конфликты > уникальный частичный индекс БД не даёт вставить вторую активную запись напрямую 171ms
+ ✓ test/booking.test.ts > Бронирование и конфликты > пациент не может иметь две записи на пересекающееся время -> 409 260ms
+ ✓ test/booking.test.ts > Бронирование и конфликты > невалидный slotId и пустая причина -> 400 173ms
+ ✓ test/booking.test.ts > Бронирование и конфликты > несуществующий слот -> 404 179ms
+ ✓ test/booking.test.ts > Бронирование и конфликты > врач не может записываться как пациент -> 403 161ms
+ ✓ test/booking.test.ts > Бронирование и конфликты > пациент видит только свои записи; чужая запись -> 404 (IDOR) 273ms
+ ✓ test/booking.test.ts > Бронирование и конфликты > отмена возвращает слот в OPEN; повторная отмена -> 409; пациент не может завершить приём 233ms
+ ✓ test/booking.test.ts > Правило отмены > пациент не может отменить запись менее чем за 2 часа; врач может 181ms
+ ✓ test/slots-admin.test.ts > Расписание > пациент не может создавать слоты -> 403 252ms
+ ✓ test/slots-admin.test.ts > Расписание > врач создаёт серию слотов; пересекающаяся серия -> 409; слот в прошлом -> 400 131ms
+ ✓ test/slots-admin.test.ts > Расписание > врач не может блокировать слот другого врача -> 403 192ms
+ ✓ test/slots-admin.test.ts > Расписание > поиск слотов: фильтр по специальности и пагинация 180ms
+ ✓ test/slots-admin.test.ts > Расписание > некорректный диапазон дат и pageSize > 100 -> 400 90ms
+ ✓ test/slots-admin.test.ts > Администрирование и эксплуатация > пациент и врач не имеют доступа к /admin -> 403 175ms
+ ✓ test/slots-admin.test.ts > Администрирование и эксплуатация > блокировка пользователя админом сразу аннулирует его сессию 185ms
+ ✓ test/slots-admin.test.ts > Администрирование и эксплуатация > админ создаёт врача и видит статистику 179ms
+ ✓ test/slots-admin.test.ts > Администрирование и эксплуатация > health check отвечает 200 и неизвестный маршрут -> 404 в едином формате 23ms
+ ✓ test/slots-admin.test.ts > Администрирование и эксплуатация > OpenAPI-спецификация содержит основные маршруты 41ms
+ ✓ test/slots-admin.test.ts > TtlCache (unit) > возвращает значение до истечения TTL и забывает после 56ms
+ ✓ test/slots-admin.test.ts > TtlCache (unit) > с TTL=0 кэш выключен, при переполнении вытесняется самый старый ключ 19ms
+ ✓ test/auth.test.ts > Аутентификация > регистрация создаёт PATIENT и ставит httpOnly SameSite=Strict cookie 197ms
+ ✓ test/auth.test.ts > Аутентификация > невалидный email и короткий пароль -> 400 VALIDATION_ERROR 19ms
+ ✓ test/auth.test.ts > Аутентификация > повторная регистрация того же email -> 409 89ms
+ ✓ test/auth.test.ts > Аутентификация > неверный пароль -> 401 и запись в журнал аудита 87ms
+ ✓ test/auth.test.ts > Аутентификация > защищённый маршрут без cookie -> 401 19ms
+ ✓ test/auth.test.ts > Аутентификация > подделанный JWT -> 401 21ms
+ ✓ test/auth.test.ts > Аутентификация > logout очищает cookie, /me возвращает текущего пользователя до выхода 121ms
+
+ Test Files  3 passed (3)
+      Tests  30 passed (30)
+   Start at  18:31:58
+   Duration  8.41s (tests 86%, import 10%, transform 3%)
+
