@@ -1,0 +1,24 @@
+{
+  "label": "2-indexed--default-list",
+  "scenarioName": "default-list",
+  "date": "2026-12-13T18:30:48.392Z",
+  "scenario": {
+    "connections": 20,
+    "durationSec": 15,
+    "distinctQueries": 10,
+    "samplePath": "/api/slots?page=1&pageSize=20"
+  },
+  "requests": 1770,
+  "non2xx": 0,
+  "errors": 0,
+  "rps": 118,
+  "latencyMs": {
+    "p50": 167.8,
+    "p95": 221.78,
+    "p99": 246.12,
+    "autocannonP50": 167,
+    "autocannonP99": 246,
+    "avg": 168.74,
+    "max": 279
+  }
+}

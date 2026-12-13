@@ -48,6 +48,8 @@ model DoctorProfile {
   room      String   @db.VarChar(20)
   bio       String?  @db.VarChar(500)
   slots     Slot[]
+
+  @@index([specialty])
 }
 
 model Slot {
@@ -61,6 +63,8 @@ model Slot {
   appointments Appointment[]
 
   @@unique([doctorId, startsAt])
+  // Индекс для поиска свободных слотов по диапазону дат (добавлен по результатам замеров, см. docs/evidence/perf)
+  @@index([status, startsAt])
 }
 
 model Appointment {

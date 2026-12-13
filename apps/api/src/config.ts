@@ -12,6 +12,7 @@ const EnvSchema = z.object({
     .string()
     .default('false')
     .transform((v) => v === 'true'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug']).default('info'),
   RATE_LIMIT_MAX: z.coerce.number().int().default(300),
   LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().default(10),
 });

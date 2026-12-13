@@ -1,0 +1,24 @@
+{
+  "label": "2-indexed--date-only",
+  "scenarioName": "date-only",
+  "date": "2026-12-13T18:30:32.140Z",
+  "scenario": {
+    "connections": 20,
+    "durationSec": 15,
+    "distinctQueries": 10,
+    "samplePath": "/api/slots?page=1&pageSize=20&from=2026-12-23T00%3A00%3A00.000Z&to=2026-12-24T00%3A00%3A00.000Z"
+  },
+  "requests": 11206,
+  "non2xx": 0,
+  "errors": 0,
+  "rps": 747.07,
+  "latencyMs": {
+    "p50": 26.4,
+    "p95": 34.73,
+    "p99": 39.38,
+    "autocannonP50": 26,
+    "autocannonP99": 39,
+    "avg": 26.25,
+    "max": 53
+  }
+}

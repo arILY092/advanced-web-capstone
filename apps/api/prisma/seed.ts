@@ -6,8 +6,8 @@ import argon2 from 'argon2';
 const prisma = new PrismaClient();
 const SPECIALTIES = ['Терапевт', 'Кардиолог', 'Невролог', 'Педиатр', 'Офтальмолог', 'Дерматолог', 'Хирург', 'ЛОР'];
 const bench = process.env.SEED_SCALE === 'bench';
-const DOCTORS = bench ? 200 : 8;
-const DAYS = bench ? 90 : 14;
+const DOCTORS = bench ? 400 : 8;
+const DAYS = bench ? 120 : 14;
 
 async function main() {
   await prisma.$transaction([

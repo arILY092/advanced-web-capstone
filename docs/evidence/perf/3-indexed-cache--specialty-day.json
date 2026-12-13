@@ -1,0 +1,24 @@
+{
+  "label": "3-indexed-cache--specialty-day",
+  "scenarioName": "specialty-day",
+  "date": "2026-12-13T18:31:04.913Z",
+  "scenario": {
+    "connections": 20,
+    "durationSec": 15,
+    "distinctQueries": 10,
+    "samplePath": "/api/slots?page=1&pageSize=20&from=2026-12-23T00%3A00%3A00.000Z&to=2026-12-24T00%3A00%3A00.000Z&specialty=%D0%9A%D0%B0%D1%80%D0%B4%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3"
+  },
+  "requests": 60213,
+  "non2xx": 0,
+  "errors": 0,
+  "rps": 4014.6,
+  "latencyMs": {
+    "p50": 4.51,
+    "p95": 8.75,
+    "p99": 13.81,
+    "autocannonP50": 4,
+    "autocannonP99": 13,
+    "avg": 4.49,
+    "max": 82
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "label": "3-indexed-cache--default-list",
+  "scenarioName": "default-list",
+  "date": "2026-12-13T18:31:36.746Z",
+  "scenario": {
+    "connections": 20,
+    "durationSec": 15,
+    "distinctQueries": 10,
+    "samplePath": "/api/slots?page=1&pageSize=20"
+  },
+  "requests": 59186,
+  "non2xx": 0,
+  "errors": 0,
+  "rps": 3946.47,
+  "latencyMs": {
+    "p50": 4.71,
+    "p95": 7.67,
+    "p99": 10.01,
+    "autocannonP50": 4,
+    "autocannonP99": 10,
+    "avg": 4.58,
+    "max": 248
+  }
+}
