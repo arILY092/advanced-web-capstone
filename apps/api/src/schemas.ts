@@ -19,6 +19,7 @@ export const UserPublic = z.object({
   fullName: z.string(),
   role: RoleEnum,
   isActive: z.boolean(),
+  doctorProfileId: z.string().nullable().optional(),
 });
 
 export const pageMeta = z.object({

@@ -106,8 +106,8 @@ export const authRoutes: FastifyPluginAsyncZod<{ cookieSecure: boolean; loginMax
       schema: { tags: ['auth'], summary: 'Текущий пользователь', response: { 200: UserPublic, 401: ErrorSchema } },
     },
     async (req) => {
-      const u = await prisma.user.findUniqueOrThrow({ where: { id: req.user.sub } });
-      return toPublic(u);
+      const u = await prisma.user.findUniqueOrThrow({ where: { id: req.user.sub }, include: { doctorProfile: true } });
+      return { ...toPublic(u), doctorProfileId: u.doctorProfile?.id ?? null };
     },
   );
 };
