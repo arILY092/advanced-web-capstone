@@ -85,6 +85,17 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://localhost:8080/health && break; sleep 3; done
           curl -fsS http://localhost:8080/health/ready
           docker compose ps
+      - name: Smoke-тест стека в контейнерах (seed, вход, поиск, запись через nginx)
+        run: |
+          set -e
+          docker compose exec -T api npx tsx prisma/seed.ts
+          curl -fsS -c c.txt -H 'content-type: application/json' -d '{"email":"patient@clinic.local","password":"Patient123!"}' http://localhost:8080/api/auth/login
+          SLOT=$(curl -fsS -b c.txt 'http://localhost:8080/api/slots?pageSize=1&page=40' | python3 -c 'import sys,json;print(json.load(sys.stdin)["items"][0]["id"])')
+          curl -fsS -b c.txt -H 'content-type: application/json' -d "{\"slotId\":\"$SLOT\",\"reason\":\"Smoke test\"}" http://localhost:8080/api/appointments
+          echo
+          curl -fsS -o /dev/null -w 'SPA index: HTTP %{http_code}\n' http://localhost:8080/
+          curl -fsS -o /dev/null -w 'Swagger UI: HTTP %{http_code}\n' http://localhost:8080/docs/
+          docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep advanced-web-capstone || docker images
       - name: Logs on failure
         if: failure()
         run: docker compose logs
