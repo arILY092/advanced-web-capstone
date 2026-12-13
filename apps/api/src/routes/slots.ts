@@ -24,9 +24,15 @@ const CreateSlotsBody = z
     count: z.number().int().min(1).max(48).default(1),
     durationMin: z.number().int().min(10).max(240).default(30),
   })
-  .refine((b) => b.startsAt.getTime() > Date.now(), { message: 'Нельзя создавать слоты в прошлом', path: ['startsAt'] });
+  .refine((b) => b.startsAt.getTime() > Date.now(), {
+    message: 'Нельзя создавать слоты в прошлом',
+    path: ['startsAt'],
+  });
 
-type SlotPage = { items: ReturnType<typeof mapSlot>[]; meta: { page: number; pageSize: number; total: number; totalPages: number } };
+type SlotPage = {
+  items: ReturnType<typeof mapSlot>[];
+  meta: { page: number; pageSize: number; total: number; totalPages: number };
+};
 
 export const slotRoutes: FastifyPluginAsyncZod<{ cache: TtlCache<SlotPage> }> = async (app, { cache }) => {
   app.get(

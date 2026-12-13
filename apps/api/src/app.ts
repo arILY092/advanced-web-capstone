@@ -69,7 +69,7 @@ export async function buildApp(config: AppConfig, opts: FastifyServerOptions = {
   });
   await app.register(swaggerUi, { routePrefix: '/docs' });
 
-  app.setErrorHandler((err: import("fastify").FastifyError, req, reply) => {
+  app.setErrorHandler((err: import('fastify').FastifyError, req, reply) => {
     if (hasZodFastifySchemaValidationErrors(err)) {
       return reply.code(400).send({
         error: {
@@ -81,17 +81,25 @@ export async function buildApp(config: AppConfig, opts: FastifyServerOptions = {
       });
     }
     if (err instanceof AppError) {
-      return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message, details: err.details, requestId: req.id } });
+      return reply
+        .code(err.statusCode)
+        .send({ error: { code: err.code, message: err.message, details: err.details, requestId: req.id } });
     }
     if (err.statusCode === 429) {
-      return reply.code(429).send({ error: { code: 'RATE_LIMITED', message: 'Слишком много запросов', requestId: req.id } });
+      return reply
+        .code(429)
+        .send({ error: { code: 'RATE_LIMITED', message: 'Слишком много запросов', requestId: req.id } });
     }
     if (err.statusCode && err.statusCode < 500) {
-      return reply.code(err.statusCode).send({ error: { code: err.code ?? 'BAD_REQUEST', message: err.message, requestId: req.id } });
+      return reply
+        .code(err.statusCode)
+        .send({ error: { code: err.code ?? 'BAD_REQUEST', message: err.message, requestId: req.id } });
     }
     req.log.error(err);
     // Детали 5xx не раскрываются клиенту.
-    return reply.code(500).send({ error: { code: 'INTERNAL', message: 'Внутренняя ошибка сервера', requestId: req.id } });
+    return reply
+      .code(500)
+      .send({ error: { code: 'INTERNAL', message: 'Внутренняя ошибка сервера', requestId: req.id } });
   });
 
   app.setNotFoundHandler((_req, reply) =>
@@ -101,7 +109,15 @@ export async function buildApp(config: AppConfig, opts: FastifyServerOptions = {
   // Liveness: процесс жив (без зависимостей). Readiness: доступна БД.
   app.get(
     '/health/live',
-    { config: { rateLimit: false }, schema: { tags: ['ops'], summary: 'Liveness-проба', security: [], response: { 200: z.object({ status: z.literal('ok') }) } } },
+    {
+      config: { rateLimit: false },
+      schema: {
+        tags: ['ops'],
+        summary: 'Liveness-проба',
+        security: [],
+        response: { 200: z.object({ status: z.literal('ok') }) },
+      },
+    },
     async () => ({ status: 'ok' as const }),
   );
 
@@ -121,8 +137,16 @@ export async function buildApp(config: AppConfig, opts: FastifyServerOptions = {
       503: z.object({ status: z.literal('degraded'), db: z.literal('down') }),
     },
   };
-  app.get('/health', { config: { rateLimit: false }, schema: { ...readySchema, summary: 'Health check (включая БД)' } }, ready);
-  app.get('/health/ready', { config: { rateLimit: false }, schema: { ...readySchema, summary: 'Readiness-проба (БД)' } }, ready);
+  app.get(
+    '/health',
+    { config: { rateLimit: false }, schema: { ...readySchema, summary: 'Health check (включая БД)' } },
+    ready,
+  );
+  app.get(
+    '/health/ready',
+    { config: { rateLimit: false }, schema: { ...readySchema, summary: 'Readiness-проба (БД)' } },
+    ready,
+  );
 
   const slotCache = new TtlCache<never>(config.SLOT_CACHE_TTL_MS);
   await app.register(

@@ -21,14 +21,29 @@ async function main() {
   const hash = (p: string) => argon2.hash(p, { type: argon2.argon2id });
 
   await prisma.user.create({
-    data: { email: 'admin@clinic.local', fullName: 'Администратор Демо', role: 'ADMIN', passwordHash: await hash('Admin123!') },
+    data: {
+      email: 'admin@clinic.local',
+      fullName: 'Администратор Демо',
+      role: 'ADMIN',
+      passwordHash: await hash('Admin123!'),
+    },
   });
   const patient = await prisma.user.create({
-    data: { email: 'patient@clinic.local', fullName: 'Пациент Демо', role: 'PATIENT', passwordHash: await hash('Patient123!') },
+    data: {
+      email: 'patient@clinic.local',
+      fullName: 'Пациент Демо',
+      role: 'PATIENT',
+      passwordHash: await hash('Patient123!'),
+    },
   });
   for (let i = 2; i <= 5; i++) {
     await prisma.user.create({
-      data: { email: `patient${i}@clinic.local`, fullName: `Пациент ${i}`, role: 'PATIENT', passwordHash: await hash('Patient123!') },
+      data: {
+        email: `patient${i}@clinic.local`,
+        fullName: `Пациент ${i}`,
+        role: 'PATIENT',
+        passwordHash: await hash('Patient123!'),
+      },
     });
   }
 
@@ -61,12 +76,17 @@ async function main() {
   }
 
   // Несколько демонстрационных записей пациента
-  const firstSlots = await prisma.slot.findMany({ orderBy: { startsAt: 'asc' }, take: 2, where: { doctor: { specialty: 'Терапевт' } } });
+  const firstSlots = await prisma.slot.findMany({
+    orderBy: { startsAt: 'asc' },
+    take: 2,
+    where: { doctor: { specialty: 'Терапевт' } },
+  });
   for (const s of firstSlots.slice(0, 1)) {
     await prisma.slot.update({ where: { id: s.id }, data: { status: 'BOOKED' } });
     await prisma.appointment.create({ data: { slotId: s.id, patientId: patient.id, reason: 'Плановый осмотр' } });
   }
   await prisma.$executeRawUnsafe('ANALYZE');
+  // eslint-disable-next-line no-console
   console.log(`Seed готов: врачей=${DOCTORS}, слотов=${slotCount}`);
 }
 

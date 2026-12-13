@@ -39,7 +39,14 @@ export function LoginPage({ mode }: { mode: 'login' | 'register' }) {
         {mode === 'register' && (
           <label>
             ФИО
-            <input value={fullName} onChange={(e) => setFullName(e.target.value)} required minLength={2} maxLength={120} autoComplete="name" />
+            <input
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+              minLength={2}
+              maxLength={120}
+              autoComplete="name"
+            />
           </label>
         )}
         <label>

@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import request from 'supertest';
 import type { FastifyInstance } from 'fastify';
 import { createSlot, loginAs, makeApp, prisma, resetDb } from './helpers.js';
 

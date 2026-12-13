@@ -34,8 +34,18 @@ export function NotificationBell() {
   const unread = q.data?.unreadCount ?? 0;
   return (
     <>
-      <Link to="/notifications" className="bell" aria-label={`Уведомления: непрочитанных ${unread}`} title={online ? 'Онлайн' : 'Переподключение…'}>
-        🔔{unread > 0 && <span className="count" data-testid="unread-count">{unread}</span>}
+      <Link
+        to="/notifications"
+        className="bell"
+        aria-label={`Уведомления: непрочитанных ${unread}`}
+        title={online ? 'Онлайн' : 'Переподключение…'}
+      >
+        🔔
+        {unread > 0 && (
+          <span className="count" data-testid="unread-count">
+            {unread}
+          </span>
+        )}
         <span className={`dot ${online ? 'on' : 'off'}`} />
       </Link>
       {toast && (

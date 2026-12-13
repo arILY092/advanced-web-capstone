@@ -15,10 +15,7 @@ const RegisterBody = Credentials.extend({ fullName: z.string().trim().min(2).max
 
 const TOKEN_TTL_SEC = 60 * 60 * 8;
 
-export const authRoutes: FastifyPluginAsyncZod<{ cookieSecure: boolean; loginMax: number }> = async (
-  app,
-  opts,
-) => {
+export const authRoutes: FastifyPluginAsyncZod<{ cookieSecure: boolean; loginMax: number }> = async (app, opts) => {
   const setCookie = (reply: import('fastify').FastifyReply, token: string) =>
     reply.setCookie(AUTH_COOKIE, token, {
       httpOnly: true,
@@ -28,7 +25,13 @@ export const authRoutes: FastifyPluginAsyncZod<{ cookieSecure: boolean; loginMax
       maxAge: TOKEN_TTL_SEC,
     });
 
-  const toPublic = (u: { id: string; email: string; fullName: string; role: 'PATIENT' | 'DOCTOR' | 'ADMIN'; isActive: boolean }) => ({
+  const toPublic = (u: {
+    id: string;
+    email: string;
+    fullName: string;
+    role: 'PATIENT' | 'DOCTOR' | 'ADMIN';
+    isActive: boolean;
+  }) => ({
     id: u.id,
     email: u.email,
     fullName: u.fullName,
@@ -84,7 +87,9 @@ export const authRoutes: FastifyPluginAsyncZod<{ cookieSecure: boolean; loginMax
         });
         throw unauthorized('Неверный email или пароль');
       }
-      await prisma.auditLog.create({ data: { actorId: user.id, action: 'auth.login', entity: 'User', entityId: user.id } });
+      await prisma.auditLog.create({
+        data: { actorId: user.id, action: 'auth.login', entity: 'User', entityId: user.id },
+      });
       setCookie(reply, app.jwt.sign({ sub: user.id, role: user.role }, { expiresIn: TOKEN_TTL_SEC }));
       return toPublic(user);
     },

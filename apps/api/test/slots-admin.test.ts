@@ -53,7 +53,9 @@ describe('Расписание', () => {
     expect(res.status).toBe(200);
     expect(res.body.items).toHaveLength(2);
     expect(res.body.meta).toEqual({ page: 2, pageSize: 2, total: 5, totalPages: 3 });
-    expect(res.body.items.every((s: { doctor: { specialty: string } }) => s.doctor.specialty === 'Кардиолог')).toBe(true);
+    expect(res.body.items.every((s: { doctor: { specialty: string } }) => s.doctor.specialty === 'Кардиолог')).toBe(
+      true,
+    );
   });
 
   it('некорректный диапазон дат и pageSize > 100 -> 400', async () => {
@@ -85,7 +87,13 @@ describe('Администрирование и эксплуатация', () =>
     const admin = await loginAs(app, 'ADMIN');
     const res = await admin.agent
       .post('/api/admin/doctors')
-      .send({ email: 'newdoc@test.local', password: 'Doctor123!', fullName: 'Новый Врач', specialty: 'ЛОР', room: '7' });
+      .send({
+        email: 'newdoc@test.local',
+        password: 'Doctor123!',
+        fullName: 'Новый Врач',
+        specialty: 'ЛОР',
+        room: '7',
+      });
     expect(res.status).toBe(201);
     expect(res.body.role).toBe('DOCTOR');
     const stats = await admin.agent.get('/api/admin/stats');
@@ -108,7 +116,9 @@ describe('Администрирование и эксплуатация', () =>
     const res = await request(app.server).get('/docs/json');
     expect(res.status).toBe(200);
     const paths = Object.keys(res.body.paths);
-    expect(paths).toEqual(expect.arrayContaining(['/api/auth/login', '/api/slots', '/api/appointments', '/api/admin/users']));
+    expect(paths).toEqual(
+      expect.arrayContaining(['/api/auth/login', '/api/slots', '/api/appointments', '/api/admin/users']),
+    );
     expect(paths.length).toBeGreaterThanOrEqual(15);
   });
 });

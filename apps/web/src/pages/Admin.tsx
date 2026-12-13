@@ -3,8 +3,19 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api, fmtDate, qs, type Page, type User } from '../api/client';
 import { Empty, ErrorBox, Loading, Pager } from '../components/ui';
 
-interface Audit { id: string; action: string; entity: string; entityId: string | null; actorEmail: string | null; createdAt: string }
-interface Stats { appointmentsByStatus: Record<string, number>; users: Record<string, number>; bySpecialty: { specialty: string; booked: number; open: number }[] }
+interface Audit {
+  id: string;
+  action: string;
+  entity: string;
+  entityId: string | null;
+  actorEmail: string | null;
+  createdAt: string;
+}
+interface Stats {
+  appointmentsByStatus: Record<string, number>;
+  users: Record<string, number>;
+  bySpecialty: { specialty: string; booked: number; open: number }[];
+}
 
 export default function AdminPage() {
   const qc = useQueryClient();
@@ -23,7 +34,8 @@ export default function AdminPage() {
     placeholderData: keepPreviousData,
   });
   const toggle = useMutation({
-    mutationFn: (u: User) => api(`/admin/users/${u.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !u.isActive }) }),
+    mutationFn: (u: User) =>
+      api(`/admin/users/${u.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: !u.isActive }) }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['users'] });
       void qc.invalidateQueries({ queryKey: ['audit'] });
@@ -61,13 +73,27 @@ export default function AdminPage() {
         </div>
       )}
       <h2>Пользователи</h2>
-      <input placeholder="Поиск по email или ФИО" aria-label="Поиск пользователей" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+      <input
+        placeholder="Поиск по email или ФИО"
+        aria-label="Поиск пользователей"
+        value={q}
+        onChange={(e) => {
+          setQ(e.target.value);
+          setPage(1);
+        }}
+      />
       <ErrorBox error={users.error ?? toggle.error} />
       {users.data && users.data.items.length === 0 && <Empty>Никого не найдено.</Empty>}
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>ФИО</th><th>Email</th><th>Роль</th><th>Статус</th><th /></tr>
+            <tr>
+              <th>ФИО</th>
+              <th>Email</th>
+              <th>Роль</th>
+              <th>Статус</th>
+              <th />
+            </tr>
           </thead>
           <tbody>
             {users.data?.items.map((u) => (
@@ -107,7 +133,9 @@ export default function AdminPage() {
             />
           </label>
         ))}
-        <button type="submit" disabled={createDoc.isPending}>Создать</button>
+        <button type="submit" disabled={createDoc.isPending}>
+          Создать
+        </button>
         {createDoc.isSuccess && <span role="status">Врач создан</span>}
       </form>
       <ErrorBox error={createDoc.error} />
@@ -117,13 +145,20 @@ export default function AdminPage() {
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Время</th><th>Действие</th><th>Объект</th><th>Кто</th></tr>
+            <tr>
+              <th>Время</th>
+              <th>Действие</th>
+              <th>Объект</th>
+              <th>Кто</th>
+            </tr>
           </thead>
           <tbody>
             {audit.data?.items.map((a) => (
               <tr key={a.id}>
                 <td>{fmtDate(a.createdAt)}</td>
-                <td><code>{a.action}</code></td>
+                <td>
+                  <code>{a.action}</code>
+                </td>
                 <td>{a.entity}</td>
                 <td>{a.actorEmail ?? '—'}</td>
               </tr>

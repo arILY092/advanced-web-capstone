@@ -6,8 +6,7 @@ type Tx = Prisma.TransactionClient;
 // Симуляция уведомлений: запись в БД (in-app) + «email» в журнал, доставка в браузер через SSE.
 // Публикация в шину выполняется только после успешного commit транзакции (см. flush).
 export class NotificationOutbox {
-  private pending: { id: string; userId: string; type: string; message: string; createdAt: Date }[] =
-    [];
+  private pending: { id: string; userId: string; type: string; message: string; createdAt: Date }[] = [];
 
   async add(tx: Tx, userId: string, type: string, message: string) {
     const n = await tx.notification.create({ data: { userId, type, message } });

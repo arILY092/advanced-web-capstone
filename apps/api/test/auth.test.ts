@@ -58,8 +58,7 @@ describe('Аутентификация', () => {
   });
 
   it('подделанный JWT -> 401', async () => {
-    const forged =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ4Iiwicm9sZSI6IkFETUlOIn0.c2lnbmF0dXJlLWlzLWZha2U';
+    const forged = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ4Iiwicm9sZSI6IkFETUlOIn0.c2lnbmF0dXJlLWlzLWZha2U';
     const res = await request(app.server).get('/api/admin/users').set('Cookie', `access_token=${forged}`);
     expect(res.status).toBe(401);
   });

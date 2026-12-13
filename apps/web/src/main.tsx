@@ -49,11 +49,46 @@ const router = createBrowserRouter([
       { path: '/', element: <Home /> },
       { path: '/login', element: <LoginPage mode="login" /> },
       { path: '/register', element: <LoginPage mode="register" /> },
-      { path: '/slots', element: <Protected roles={['PATIENT']}><SlotsPage /></Protected> },
-      { path: '/appointments', element: <Protected><AppointmentsPage /></Protected> },
-      { path: '/schedule', element: <Protected roles={['DOCTOR', 'ADMIN']}><SchedulePage /></Protected> },
-      { path: '/admin', element: <Protected roles={['ADMIN']}><AdminPage /></Protected> },
-      { path: '/notifications', element: <Protected><NotificationsPage /></Protected> },
+      {
+        path: '/slots',
+        element: (
+          <Protected roles={['PATIENT']}>
+            <SlotsPage />
+          </Protected>
+        ),
+      },
+      {
+        path: '/appointments',
+        element: (
+          <Protected>
+            <AppointmentsPage />
+          </Protected>
+        ),
+      },
+      {
+        path: '/schedule',
+        element: (
+          <Protected roles={['DOCTOR', 'ADMIN']}>
+            <SchedulePage />
+          </Protected>
+        ),
+      },
+      {
+        path: '/admin',
+        element: (
+          <Protected roles={['ADMIN']}>
+            <AdminPage />
+          </Protected>
+        ),
+      },
+      {
+        path: '/notifications',
+        element: (
+          <Protected>
+            <NotificationsPage />
+          </Protected>
+        ),
+      },
       { path: '*', element: <p>Страница не найдена</p> },
     ],
   },

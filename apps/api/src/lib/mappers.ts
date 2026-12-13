@@ -17,9 +17,7 @@ export function mapSlot(s: SlotWithDoctor) {
   };
 }
 
-export function mapAppointment(
-  a: Appointment & { slot: SlotWithDoctor; patient: Pick<User, 'id' | 'fullName'> },
-) {
+export function mapAppointment(a: Appointment & { slot: SlotWithDoctor; patient: Pick<User, 'id' | 'fullName'> }) {
   return {
     id: a.id,
     status: a.status,

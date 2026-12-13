@@ -27,7 +27,12 @@ export default function SchedulePage() {
     mutationFn: () =>
       api<Slot[]>('/slots', {
         method: 'POST',
-        body: JSON.stringify({ doctorId: isAdmin ? doctorId : undefined, startsAt: new Date(startsAt).toISOString(), count, durationMin }),
+        body: JSON.stringify({
+          doctorId: isAdmin ? doctorId : undefined,
+          startsAt: new Date(startsAt).toISOString(),
+          count,
+          durationMin,
+        }),
       }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['slots'] }),
   });
@@ -68,7 +73,14 @@ export default function SchedulePage() {
         </label>
         <label>
           Длительность, мин
-          <input type="number" min={10} max={240} step={5} value={durationMin} onChange={(e) => setDuration(Number(e.target.value))} />
+          <input
+            type="number"
+            min={10}
+            max={240}
+            step={5}
+            value={durationMin}
+            onChange={(e) => setDuration(Number(e.target.value))}
+          />
         </label>
         <button type="submit" disabled={create.isPending || !effectiveDoctor}>
           Создать слоты
@@ -79,7 +91,13 @@ export default function SchedulePage() {
       <div className="filters">
         <label>
           Показать
-          <select value={status} onChange={(e) => { setStatus(e.target.value as typeof status); setPage(1); }}>
+          <select
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value as typeof status);
+              setPage(1);
+            }}
+          >
             <option value="OPEN">Свободные</option>
             <option value="BOOKED">Занятые</option>
             <option value="BLOCKED">Заблокированные</option>

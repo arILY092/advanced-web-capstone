@@ -2,7 +2,12 @@ import { z } from 'zod';
 
 // Общие Zod-схемы: используются и для валидации, и для генерации OpenAPI.
 export const ErrorSchema = z.object({
-  error: z.object({ code: z.string(), message: z.string(), details: z.unknown().optional(), requestId: z.string().optional() }),
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    details: z.unknown().optional(),
+    requestId: z.string().optional(),
+  }),
 });
 
 export const RoleEnum = z.enum(['PATIENT', 'DOCTOR', 'ADMIN']);

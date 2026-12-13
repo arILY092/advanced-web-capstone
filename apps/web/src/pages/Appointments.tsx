@@ -15,7 +15,8 @@ export function AppointmentsPage() {
     placeholderData: keepPreviousData,
   });
   const action = useMutation({
-    mutationFn: ({ id, op }: { id: string; op: 'cancel' | 'complete' }) => api(`/appointments/${id}/${op}`, { method: 'PATCH' }),
+    mutationFn: ({ id, op }: { id: string; op: 'cancel' | 'complete' }) =>
+      api(`/appointments/${id}/${op}`, { method: 'PATCH' }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['appointments'] });
       void qc.invalidateQueries({ queryKey: ['slots'] });
@@ -28,7 +29,13 @@ export function AppointmentsPage() {
       <div className="filters">
         <label>
           Статус
-          <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+          <select
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
+          >
             <option value="">Все</option>
             <option value="BOOKED">Записан</option>
             <option value="COMPLETED">Завершена</option>
@@ -65,7 +72,11 @@ export function AppointmentsPage() {
                   </td>
                   <td className="row">
                     {a.status === 'BOOKED' && (
-                      <button className="secondary" disabled={action.isPending} onClick={() => action.mutate({ id: a.id, op: 'cancel' })}>
+                      <button
+                        className="secondary"
+                        disabled={action.isPending}
+                        onClick={() => action.mutate({ id: a.id, op: 'cancel' })}
+                      >
                         Отменить
                       </button>
                     )}

@@ -24,7 +24,8 @@ export function SlotsPage() {
   });
 
   const book = useMutation({
-    mutationFn: (v: { slotId: string; reason: string }) => api('/appointments', { method: 'POST', body: JSON.stringify(v) }),
+    mutationFn: (v: { slotId: string; reason: string }) =>
+      api('/appointments', { method: 'POST', body: JSON.stringify(v) }),
     onSuccess: () => {
       setDone(`Вы записаны на ${fmtDate(selected!.startsAt)} к врачу ${selected!.doctor.fullName}`);
       setSelected(null);
@@ -42,7 +43,13 @@ export function SlotsPage() {
       <div className="filters" role="search">
         <label>
           Специальность
-          <select value={specialty} onChange={(e) => { setSpecialty(e.target.value); setPage(1); }}>
+          <select
+            value={specialty}
+            onChange={(e) => {
+              setSpecialty(e.target.value);
+              setPage(1);
+            }}
+          >
             <option value="">Все</option>
             {specialties.map((s) => (
               <option key={s}>{s}</option>
@@ -51,7 +58,14 @@ export function SlotsPage() {
         </label>
         <label>
           Дата
-          <input type="date" value={date} onChange={(e) => { setDate(e.target.value); setPage(1); }} />
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => {
+              setDate(e.target.value);
+              setPage(1);
+            }}
+          />
         </label>
       </div>
       {done && (
@@ -70,7 +84,14 @@ export function SlotsPage() {
             <div className="muted">
               {s.doctor.specialty} · каб. {s.doctor.room}
             </div>
-            <button onClick={() => { setSelected(s); setDone(null); book.reset(); }} aria-label={`Выбрать ${fmtDate(s.startsAt)} ${s.doctor.fullName}`}>
+            <button
+              onClick={() => {
+                setSelected(s);
+                setDone(null);
+                book.reset();
+              }}
+              aria-label={`Выбрать ${fmtDate(s.startsAt)} ${s.doctor.fullName}`}
+            >
               Выбрать
             </button>
           </li>
@@ -93,7 +114,14 @@ export function SlotsPage() {
             </p>
             <label>
               Причина обращения
-              <textarea value={reason} onChange={(e) => setReason(e.target.value)} required minLength={3} maxLength={500} autoFocus />
+              <textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                required
+                minLength={3}
+                maxLength={500}
+                autoFocus
+              />
             </label>
             <ErrorBox error={book.error} />
             <div className="row">

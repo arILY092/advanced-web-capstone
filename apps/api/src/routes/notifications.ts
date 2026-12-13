@@ -73,7 +73,10 @@ export const notificationRoutes: FastifyPluginAsyncZod = async (app) => {
   // держит соединение через прокси. После переподключения клиент перечитывает /notifications.
   app.get(
     '/notifications/stream',
-    { preHandler: authenticate, schema: { tags: ['notifications'], summary: 'SSE-поток уведомлений (text/event-stream)' } },
+    {
+      preHandler: authenticate,
+      schema: { tags: ['notifications'], summary: 'SSE-поток уведомлений (text/event-stream)' },
+    },
     (req, reply) => {
       reply.hijack();
       const res = reply.raw;

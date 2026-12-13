@@ -64,8 +64,18 @@ export const appointmentRoutes: FastifyPluginAsyncZod<{ cache: TtlCache<unknown>
             data: { slotId, patientId: req.user.sub, reason },
             include: appointmentInclude,
           });
-          await outbox.add(tx, req.user.sub, 'appointment.booked', `Вы записаны к врачу ${a.slot.doctor.user.fullName} на ${fmt(slot.startsAt)}`);
-          await outbox.add(tx, slot.doctor.userId, 'appointment.booked', `Новая запись: ${a.patient.fullName} на ${fmt(slot.startsAt)}`);
+          await outbox.add(
+            tx,
+            req.user.sub,
+            'appointment.booked',
+            `Вы записаны к врачу ${a.slot.doctor.user.fullName} на ${fmt(slot.startsAt)}`,
+          );
+          await outbox.add(
+            tx,
+            slot.doctor.userId,
+            'appointment.booked',
+            `Новая запись: ${a.patient.fullName} на ${fmt(slot.startsAt)}`,
+          );
           await audit(tx, req.user.sub, 'appointment.create', 'Appointment', a.id, { slotId });
           return a;
         });
@@ -135,7 +145,8 @@ export const appointmentRoutes: FastifyPluginAsyncZod<{ cache: TtlCache<unknown>
     },
   );
 
-  const transition = (target: 'CANCELLED' | 'COMPLETED') =>
+  const transition =
+    (target: 'CANCELLED' | 'COMPLETED') =>
     async (req: import('fastify').FastifyRequest<{ Params: { id: string } }>) => {
       const outbox = new NotificationOutbox();
       const a = await prisma.$transaction(async (tx) => {
@@ -147,7 +158,11 @@ export const appointmentRoutes: FastifyPluginAsyncZod<{ cache: TtlCache<unknown>
         if (!cur) throw notFound('Запись не найдена');
         if (target === 'COMPLETED' && req.user.role === 'PATIENT') throw forbidden();
         // Бизнес-правило: пациент отменяет не позднее чем за 2 часа до приёма.
-        if (target === 'CANCELLED' && req.user.role === 'PATIENT' && cur.slot.startsAt.getTime() - Date.now() < CANCEL_WINDOW_MS) {
+        if (
+          target === 'CANCELLED' &&
+          req.user.role === 'PATIENT' &&
+          cur.slot.startsAt.getTime() - Date.now() < CANCEL_WINDOW_MS
+        ) {
           throw badRequest('Отменить запись можно не позднее чем за 2 часа до приёма');
         }
         const upd = await tx.appointment.updateMany({
@@ -165,7 +180,9 @@ export const appointmentRoutes: FastifyPluginAsyncZod<{ cache: TtlCache<unknown>
         const type = target === 'CANCELLED' ? 'appointment.cancelled' : 'appointment.completed';
         await outbox.add(tx, cur.patientId, type, msg);
         await outbox.add(tx, cur.slot.doctor.userId, type, msg);
-        await audit(tx, req.user.sub, type.replace('appointment.', 'appointment.'), 'Appointment', cur.id, { by: req.user.role });
+        await audit(tx, req.user.sub, type.replace('appointment.', 'appointment.'), 'Appointment', cur.id, {
+          by: req.user.role,
+        });
         return tx.appointment.findUniqueOrThrow({ where: { id: cur.id }, include: appointmentInclude });
       });
       outbox.flush((m) => req.log.info(m));
