@@ -6,11 +6,11 @@ Full-stack приложение: расписание врачей, запись
 
 ## Возможности по ролям
 
-| Роль | Что может |
-|---|---|
-| Пациент (PATIENT) | регистрация и вход; поиск свободных слотов по специальности и дате с пагинацией; запись с указанием причины; просмотр и отмена своих записей (не позднее чем за 2 ч); уведомления в реальном времени |
-| Врач (DOCTOR) | создание серии слотов своего расписания, блокировка свободных слотов; просмотр записей к себе, отмена и завершение приёма; уведомления о новых записях |
-| Администратор (ADMIN) | управление расписанием любого врача; создание учётных записей врачей; блокировка пользователей (сессия аннулируется сразу); все записи; статистика; журнал аудита |
+| Роль                  | Что может                                                                                                                                                                                            |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Пациент (PATIENT)     | регистрация и вход; поиск свободных слотов по специальности и дате с пагинацией; запись с указанием причины; просмотр и отмена своих записей (не позднее чем за 2 ч); уведомления в реальном времени |
+| Врач (DOCTOR)         | создание серии слотов своего расписания, блокировка свободных слотов; просмотр записей к себе, отмена и завершение приёма; уведомления о новых записях                                               |
+| Администратор (ADMIN) | управление расписанием любого врача; создание учётных записей врачей; блокировка пользователей (сессия аннулируется сразу); все записи; статистика; журнал аудита                                    |
 
 ## Стек
 
@@ -68,22 +68,22 @@ docker compose exec api npx tsx prisma/seed.ts   # демо-данные (по �
 
 ### Демо-учётные записи (создаются seed)
 
-| Роль | Email | Пароль |
-|---|---|---|
-| Пациент | patient@clinic.local (а также patient2..5) | Patient123! |
-| Врач | doctor@clinic.local (а также doctor2..8) | Doctor123! |
-| Администратор | admin@clinic.local | Admin123! |
+| Роль          | Email                                      | Пароль      |
+| ------------- | ------------------------------------------ | ----------- |
+| Пациент       | patient@clinic.local (а также patient2..5) | Patient123! |
+| Врач          | doctor@clinic.local (а также doctor2..8)   | Doctor123!  |
+| Администратор | admin@clinic.local                         | Admin123!   |
 
 ## Команды
 
-| Команда | Что делает |
-|---|---|
-| `npm run lint` / `npm run format:check` / `npm run typecheck` | ESLint, Prettier, tsc для обоих приложений |
-| `npm test` | тесты API (нужна БД `clinic_test`, URL можно задать `TEST_DATABASE_URL`) |
-| `npm run test:e2e` | Playwright: поднимает API на БД `clinic_e2e` (миграции + seed) и Vite; `CHROME_PATH` — использовать системный Chrome |
-| `npm run build` | сборка API (`dist/`) и SPA (`apps/web/dist`) |
-| `apps/api/scripts/run-bench.sh` | повторяемый замер p95 поиска слотов (создаёт отдельную БД `clinic_bench`) |
-| `scripts/api-samples.sh` | примеры запросов/ответов к запущенному API |
+| Команда                                                       | Что делает                                                                                                           |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint` / `npm run format:check` / `npm run typecheck` | ESLint, Prettier, tsc для обоих приложений                                                                           |
+| `npm test`                                                    | тесты API (нужна БД `clinic_test`, URL можно задать `TEST_DATABASE_URL`)                                             |
+| `npm run test:e2e`                                            | Playwright: поднимает API на БД `clinic_e2e` (миграции + seed) и Vite; `CHROME_PATH` — использовать системный Chrome |
+| `npm run build`                                               | сборка API (`dist/`) и SPA (`apps/web/dist`)                                                                         |
+| `apps/api/scripts/run-bench.sh`                               | повторяемый замер p95 поиска слотов (создаёт отдельную БД `clinic_bench`)                                            |
+| `scripts/api-samples.sh`                                      | примеры запросов/ответов к запущенному API                                                                           |
 
 ## Переменные окружения
 
@@ -97,18 +97,18 @@ docker compose exec api npx tsx prisma/seed.ts   # демо-данные (по �
 `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `CONFLICT` (409), `RATE_LIMITED` (429), `INTERNAL` (500).
 Примеры реальных запросов и ответов — [`docs/evidence/api-samples.md`](docs/evidence/api-samples.md).
 
-| Метод и путь | Доступ | Назначение |
-|---|---|---|
-| `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` | все / аутентиф. | аутентификация |
-| `GET /api/doctors` | аутентиф. | врачи и специальности |
-| `GET /api/slots?specialty&doctorId&from&to&status&page&pageSize` | аутентиф. | поиск слотов, фильтры, пагинация |
-| `POST /api/slots`, `DELETE /api/slots/:id` | DOCTOR (своё), ADMIN | серия слотов, блокировка |
-| `POST /api/appointments` | PATIENT | запись (атомарно) |
-| `GET /api/appointments`, `GET /api/appointments/:id` | по роли | список/карточка (чужое → 404) |
-| `PATCH /api/appointments/:id/cancel`, `.../complete` | по роли | отмена, завершение |
-| `GET /api/notifications`, `PATCH /api/notifications/:id/read`, `GET /api/notifications/stream` | аутентиф. | уведомления, SSE |
-| `GET /api/admin/users`, `POST /api/admin/doctors`, `PATCH /api/admin/users/:id`, `GET /api/admin/audit-logs`, `GET /api/admin/stats` | ADMIN | администрирование |
-| `GET /health`, `/health/live`, `/health/ready` | публично | проверки работоспособности |
+| Метод и путь                                                                                                                         | Доступ               | Назначение                       |
+| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------- | -------------------------------- |
+| `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`                                       | все / аутентиф.      | аутентификация                   |
+| `GET /api/doctors`                                                                                                                   | аутентиф.            | врачи и специальности            |
+| `GET /api/slots?specialty&doctorId&from&to&status&page&pageSize`                                                                     | аутентиф.            | поиск слотов, фильтры, пагинация |
+| `POST /api/slots`, `DELETE /api/slots/:id`                                                                                           | DOCTOR (своё), ADMIN | серия слотов, блокировка         |
+| `POST /api/appointments`                                                                                                             | PATIENT              | запись (атомарно)                |
+| `GET /api/appointments`, `GET /api/appointments/:id`                                                                                 | по роли              | список/карточка (чужое → 404)    |
+| `PATCH /api/appointments/:id/cancel`, `.../complete`                                                                                 | по роли              | отмена, завершение               |
+| `GET /api/notifications`, `PATCH /api/notifications/:id/read`, `GET /api/notifications/stream`                                       | аутентиф.            | уведомления, SSE                 |
+| `GET /api/admin/users`, `POST /api/admin/doctors`, `PATCH /api/admin/users/:id`, `GET /api/admin/audit-logs`, `GET /api/admin/stats` | ADMIN                | администрирование                |
+| `GET /health`, `/health/live`, `/health/ready`                                                                                       | публично             | проверки работоспособности       |
 
 ## Модель данных и целостность
 
@@ -116,6 +116,7 @@ docker compose exec api npx tsx prisma/seed.ts   # демо-данные (по �
 (см. [`apps/api/prisma/schema.prisma`](apps/api/prisma/schema.prisma) и миграции).
 
 Защита от двойного бронирования — в три слоя:
+
 1. в транзакции выполняется условное обновление `UPDATE "Slot" SET status='BOOKED' WHERE id=$1 AND status='OPEN'`;
    если обновлено 0 строк — `409 CONFLICT`;
 2. частичный уникальный индекс `Appointment(slotId) WHERE status IN ('BOOKED','COMPLETED')` — даже при ошибке в коде
