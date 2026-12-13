@@ -16,6 +16,7 @@ const CreateBody = z.object({
 });
 const ListQuery = PageQuery.extend({ status: z.enum(['BOOKED', 'CANCELLED', 'COMPLETED']).optional() });
 
+const CANCEL_WINDOW_MS = 2 * 60 * 60 * 1000;
 const fmt = (d: Date) => d.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
 
 // Правило видимости записи: пациент — свои, врач — к себе, админ — все.
@@ -145,8 +146,9 @@ export const appointmentRoutes: FastifyPluginAsyncZod<{ cache: TtlCache<unknown>
         });
         if (!cur) throw notFound('Запись не найдена');
         if (target === 'COMPLETED' && req.user.role === 'PATIENT') throw forbidden();
-        if (target === 'CANCELLED' && req.user.role === 'PATIENT' && cur.slot.startsAt <= new Date()) {
-          throw badRequest('Нельзя отменить запись, время которой уже наступило');
+        // Бизнес-правило: пациент отменяет не позднее чем за 2 часа до приёма.
+        if (target === 'CANCELLED' && req.user.role === 'PATIENT' && cur.slot.startsAt.getTime() - Date.now() < CANCEL_WINDOW_MS) {
+          throw badRequest('Отменить запись можно не позднее чем за 2 часа до приёма');
         }
         const upd = await tx.appointment.updateMany({
           where: { id: cur.id, status: 'BOOKED' },

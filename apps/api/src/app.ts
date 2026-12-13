@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import cookie from '@fastify/cookie';
 import jwt from '@fastify/jwt';
@@ -27,6 +28,7 @@ import { adminRoutes } from './routes/admin.js';
 
 export async function buildApp(config: AppConfig, opts: FastifyServerOptions = {}) {
   const app = Fastify({
+    genReqId: () => crypto.randomUUID(),
     logger: config.NODE_ENV === 'test' ? false : { redact: ['req.headers.cookie', 'req.body.password'] },
     ...opts,
   }).withTypeProvider<ZodTypeProvider>();
@@ -74,50 +76,53 @@ export async function buildApp(config: AppConfig, opts: FastifyServerOptions = {
           code: 'VALIDATION_ERROR',
           message: 'Некорректные входные данные',
           details: err.validation.map((v) => ({ path: v.instancePath, message: v.message })),
+          requestId: req.id,
         },
       });
     }
     if (err instanceof AppError) {
-      return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message, details: err.details } });
+      return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message, details: err.details, requestId: req.id } });
     }
     if (err.statusCode === 429) {
-      return reply.code(429).send({ error: { code: 'RATE_LIMITED', message: 'Слишком много запросов' } });
+      return reply.code(429).send({ error: { code: 'RATE_LIMITED', message: 'Слишком много запросов', requestId: req.id } });
     }
     if (err.statusCode && err.statusCode < 500) {
-      return reply.code(err.statusCode).send({ error: { code: err.code ?? 'BAD_REQUEST', message: err.message } });
+      return reply.code(err.statusCode).send({ error: { code: err.code ?? 'BAD_REQUEST', message: err.message, requestId: req.id } });
     }
     req.log.error(err);
     // Детали 5xx не раскрываются клиенту.
-    return reply.code(500).send({ error: { code: 'INTERNAL', message: 'Внутренняя ошибка сервера' } });
+    return reply.code(500).send({ error: { code: 'INTERNAL', message: 'Внутренняя ошибка сервера', requestId: req.id } });
   });
 
   app.setNotFoundHandler((_req, reply) =>
     reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Маршрут не найден' } }),
   );
 
+  // Liveness: процесс жив (без зависимостей). Readiness: доступна БД.
   app.get(
-    '/health',
-    {
-      config: { rateLimit: false },
-      schema: {
-        tags: ['ops'],
-        summary: 'Проверка работоспособности (включая БД)',
-        security: [],
-        response: {
-          200: z.object({ status: z.literal('ok'), db: z.literal('up'), uptimeSec: z.number() }),
-          503: z.object({ status: z.literal('degraded'), db: z.literal('down') }),
-        },
-      },
-    },
-    async (_req, reply) => {
-      try {
-        await prisma.$queryRaw`SELECT 1`;
-        return { status: 'ok' as const, db: 'up' as const, uptimeSec: Math.round(process.uptime()) };
-      } catch {
-        return reply.code(503).send({ status: 'degraded' as const, db: 'down' as const });
-      }
-    },
+    '/health/live',
+    { config: { rateLimit: false }, schema: { tags: ['ops'], summary: 'Liveness-проба', security: [], response: { 200: z.object({ status: z.literal('ok') }) } } },
+    async () => ({ status: 'ok' as const }),
   );
+
+  const ready = async (_req: unknown, reply: import('fastify').FastifyReply) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      return { status: 'ok' as const, db: 'up' as const, uptimeSec: Math.round(process.uptime()) };
+    } catch {
+      return reply.code(503).send({ status: 'degraded' as const, db: 'down' as const });
+    }
+  };
+  const readySchema = {
+    tags: ['ops'],
+    security: [],
+    response: {
+      200: z.object({ status: z.literal('ok'), db: z.literal('up'), uptimeSec: z.number() }),
+      503: z.object({ status: z.literal('degraded'), db: z.literal('down') }),
+    },
+  };
+  app.get('/health', { config: { rateLimit: false }, schema: { ...readySchema, summary: 'Health check (включая БД)' } }, ready);
+  app.get('/health/ready', { config: { rateLimit: false }, schema: { ...readySchema, summary: 'Readiness-проба (БД)' } }, ready);
 
   const slotCache = new TtlCache<never>(config.SLOT_CACHE_TTL_MS);
   await app.register(
