@@ -1,5 +1,7 @@
 # Clinic Booking — ролевая система записи в клинику
 
+[![CI](https://github.com/arILY092/advanced-web-capstone/actions/workflows/ci.yml/badge.svg)](https://github.com/arILY092/advanced-web-capstone/actions/workflows/ci.yml)
+
 Итоговый проект курса «Advanced Web-Technologies», тема 4 «Role-Based Clinic Appointment Booking System».
 Full-stack приложение: расписание врачей, запись пациентов с защитой от двойного бронирования, симуляция уведомлений
 в реальном времени (SSE), защищённые административные сценарии и журнал аудита. Все данные синтетические.
@@ -63,8 +65,10 @@ docker compose exec api npx tsx prisma/seed.ts   # демо-данные (по �
 # UI: http://localhost:8080, API: http://localhost:3000/health
 ```
 
-> Примечание: в среде разработки, где готовился проект, Docker Hub отвечал `429 Too Many Requests`, поэтому локальная
-> сборка образов там не была выполнена; сборка и smoke-проверка `docker compose` выполняются в CI (job `docker`).
+> Сборка образов и запуск стека проверяются в CI (job `docker`): `docker compose up --build`, health через nginx,
+> затем smoke-тест внутри контейнеров (seed, вход, поиск слота, запись, SPA и Swagger UI отвечают 200).
+> Лог прогона — [`docs/evidence/ci/docker.log`](docs/evidence/ci/docker.log). В локальной среде разработки Docker Hub
+> отвечал `429 Too Many Requests`, поэтому образы собирались на раннере GitHub Actions.
 
 ### Демо-учётные записи (создаются seed)
 
@@ -144,6 +148,13 @@ Email симулируется записью в лог (`[email-simulation]`). 
 - ESLint/Prettier/tsc: [`lint-typecheck.log`](docs/evidence/lint-typecheck.log); аудит зависимостей: [`npm-audit.log`](docs/evidence/npm-audit.log),
   разбор: [`security-review.md`](docs/evidence/security-review.md).
 
+## CI
+
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)): ESLint, Prettier, tsc, `npm audit` (порог critical), 30 тестов API
+на PostgreSQL 16, сборка, размер бандла, 5 E2E-сценариев Playwright, затем сборка Docker-образов и smoke-тест стека.
+Логи успешного прогона [#49151952494](https://github.com/arILY092/advanced-web-capstone/actions/runs/49151952494):
+[`quality-and-tests.log`](docs/evidence/ci/quality-and-tests.log), [`docker.log`](docs/evidence/ci/docker.log).
+
 ## Производительность
 
 Повторяемый замер p95 поиска слотов на 384 000 слотах: без индекса → с индексом `Slot(status, startsAt)` → с индексом и
@@ -158,6 +169,8 @@ TTL-кэшем. Например, поиск по дате: p95 ≈ 522 → 35 �
 - Нет refresh-токенов: сессия 8 ч, затем повторный вход; отзыв доступа реализован через `isActive`.
 - Время хранится и показывается в UTC/локали браузера, часовой пояс клиники не настраивается.
 - Email/SMS только симулируются.
+- Образ API занимает ~930 MB: в runtime копируются и dev-зависимости (нужны `prisma` CLI и `tsx` для миграций и seed);
+  улучшение — отдельный prod-install и сборка seed в JS.
 - `COUNT(*)` для пагинации дорог на широких выборках (см. замеры), keyset-пагинация — будущее улучшение.
 
 ## Лицензия и атрибуции
