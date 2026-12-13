@@ -1,7 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, fmtDate, qs, type Page, type User } from '../api/client';
+import { useAuth } from '../auth';
 import { Empty, ErrorBox, Loading, Pager } from '../components/ui';
+
+const label: Record<string, string> = {
+  BOOKED: 'активные',
+  COMPLETED: 'завершённые',
+  CANCELLED: 'отменённые',
+  PATIENT: 'Пациенты',
+  DOCTOR: 'Врачи',
+  ADMIN: 'Администраторы',
+};
 
 interface Audit {
   id: string;
@@ -18,6 +28,7 @@ interface Stats {
 }
 
 export default function AdminPage() {
+  const { user: me } = useAuth();
   const qc = useQueryClient();
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
@@ -60,13 +71,13 @@ export default function AdminPage() {
         <div className="grid">
           {Object.entries(stats.data.appointmentsByStatus).map(([k, v]) => (
             <div key={k} className="card kpi">
-              <span className="muted">Записи {k}</span>
+              <span className="muted">Записи: {label[k] ?? k}</span>
               <strong>{v}</strong>
             </div>
           ))}
           {Object.entries(stats.data.users).map(([k, v]) => (
             <div key={k} className="card kpi">
-              <span className="muted">Пользователи {k}</span>
+              <span className="muted">{label[k] ?? k}</span>
               <strong>{v}</strong>
             </div>
           ))}
@@ -103,9 +114,11 @@ export default function AdminPage() {
                 <td>{u.role}</td>
                 <td>{u.isActive ? 'Активен' : 'Заблокирован'}</td>
                 <td>
-                  <button className="secondary" onClick={() => toggle.mutate(u)}>
-                    {u.isActive ? 'Заблокировать' : 'Разблокировать'}
-                  </button>
+                  {u.id !== me?.id && (
+                    <button className="secondary" onClick={() => toggle.mutate(u)}>
+                      {u.isActive ? 'Заблокировать' : 'Разблокировать'}
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}

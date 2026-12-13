@@ -111,7 +111,8 @@ a:focus-visible {
   outline: 3px solid #7fb3ea;
   outline-offset: 1px;
 }
-input:invalid:not(:placeholder-shown) {
+input:user-invalid,
+textarea:user-invalid {
   border-color: var(--err);
 }
 button {
